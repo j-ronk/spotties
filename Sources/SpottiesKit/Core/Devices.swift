@@ -35,6 +35,16 @@ public protocol Environment: AnyObject {
 public struct SpottiesSettings: Equatable, Codable {
     public var boostAllowed = true
     public var boostOnBattery = true
+    public var extraDarkAllowed = true
 
     public init() {}
+
+    /// Keys missing from older saves (0.1.0 had no extraDarkAllowed) keep their defaults.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = SpottiesSettings()
+        boostAllowed = try c.decodeIfPresent(Bool.self, forKey: .boostAllowed) ?? d.boostAllowed
+        boostOnBattery = try c.decodeIfPresent(Bool.self, forKey: .boostOnBattery) ?? d.boostOnBattery
+        extraDarkAllowed = try c.decodeIfPresent(Bool.self, forKey: .extraDarkAllowed) ?? d.extraDarkAllowed
+    }
 }

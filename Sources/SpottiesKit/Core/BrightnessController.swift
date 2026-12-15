@@ -12,7 +12,13 @@ public final class BrightnessController {
 
     public private(set) var step: Int
     public private(set) var output: Output
-    public var settings: SpottiesSettings { didSet { userReapply() } }
+    public var settings: SpottiesSettings {
+        didSet {
+            // Out of the dim range for good: turning extra dark back on leaves the step where it is.
+            step = max(step, lowestStep)
+            userReapply()
+        }
+    }
     public var onChange: ((BrightnessController) -> Void)?
 
     /// What we believe the backlight holds; anything else read back was set by someone else.
@@ -48,8 +54,9 @@ public final class BrightnessController {
         let b = current ?? mapping.backlight(forNits: mapping.maxNits)
         shownNits = mapping.nits(forBacklight: b)
         currentTarget = shownNits
-        step = Curve.nearestStep(forLevel: Curve.level(forNits: shownNits, config), config)
+        step = 0
         output = Output(backlight: b, dimFactor: 1, boostFactor: 1, zone: .native)
+        step = max(Curve.nearestStep(forLevel: Curve.level(forNits: shownNits, config), config), lowestStep)
     }
 
     public var boostAvailable: Bool {
@@ -67,6 +74,11 @@ public final class BrightnessController {
         return (0..<config.steps).filter { nits(forStep: $0) < ceiling }.count
     }
 
+    /// The bottom's counterpart to reachableSteps: without extra dark, stock's lowest step is as low as it goes.
+    public var lowestStep: Int {
+        settings.extraDarkAllowed ? 0 : config.stockMinStep
+    }
+
     public var level: Double { Curve.level(forStep: step, config) }
 
     public func nits(forStep s: Int) -> Double { Curve.nits(forLevel: Curve.level(forStep: s, config), config) }
@@ -80,13 +92,13 @@ public final class BrightnessController {
 
     /// From a clamped step, drop to the highest reachable one so the first press is always visible.
     public func stepDown() {
-        guard step > 0 else { return }
-        step = min(step - 1, reachableSteps - 1)
+        guard step > lowestStep else { return }
+        step = max(min(step - 1, reachableSteps - 1), lowestStep)
         userReapply()
     }
 
     public func setLevel(_ level: Double) {
-        step = Curve.nearestStep(forLevel: level, config)
+        step = max(Curve.nearestStep(forLevel: level, config), lowestStep)
         userReapply()
     }
 

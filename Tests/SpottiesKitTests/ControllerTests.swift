@@ -362,4 +362,120 @@ final class ControllerTests: XCTestCase {
         c.stepUp()
         XCTAssertEqual(changes, 1)
     }
+
+    // MARK: Extra dark off: the bottom stops at stock's lowest step, as boost off stops the top at the ceiling.
+
+    private func noExtraDark() -> SpottiesSettings {
+        var s = SpottiesSettings()
+        s.extraDarkAllowed = false
+        return s
+    }
+
+    func testLowestStepFollowsTheSetting() {
+        let c = make()
+        XCTAssertEqual(c.lowestStep, 0)
+        c.settings.extraDarkAllowed = false
+        XCTAssertEqual(c.lowestStep, config.stockMinStep)
+        XCTAssertEqual(nits(c.lowestStep), mapping.minNits, accuracy: 1e-9)
+    }
+
+    func testStepDownStopsAtStockMinWithoutExtraDark() {
+        let c = make(noExtraDark())
+        c.setLevel(Curve.level(forStep: 7, config))
+        c.stepDown()
+        c.stepDown()
+        XCTAssertEqual(c.step, 5)
+        var changes = 0
+        c.onChange = { _ in changes += 1 }
+        c.stepDown()
+        XCTAssertEqual(c.step, 5)
+        XCTAssertEqual(changes, 0, "a press at the floor changes nothing")
+        XCTAssertEqual(c.output.zone, .native)
+        XCTAssertNil(dimmer.factor)
+        XCTAssertEqual(dimmer.resets, 0)
+    }
+
+    func testSliderSnapsToStockMinWithoutExtraDark() {
+        let c = make(noExtraDark())
+        for level in [0, 0.05, Curve.level(forStep: 4, config)] {
+            c.setLevel(level)
+            XCTAssertEqual(c.step, 5)
+            XCTAssertEqual(c.output.zone, .native)
+            XCTAssertEqual(c.output.backlight, mapping.minBacklight, accuracy: 1e-9)
+        }
+        XCTAssertNil(dimmer.factor)
+        c.setLevel(Curve.level(forStep: 6, config))
+        XCTAssertEqual(c.step, 6)
+    }
+
+    func testTurningExtraDarkOffWhileDimmedGlidesUpAndDropsDimming() {
+        let driver = ManualFrameDriver()
+        let c = BrightnessController(config: config, mapping: mapping, backlight: backlight, dimmer: dimmer,
+                                     booster: booster, environment: env, settings: SpottiesSettings(),
+                                     frameDriver: driver)
+        c.setLevel(0)
+        driver.advance(to: Glide.duration)
+        XCTAssertNotNil(dimmer.factor)
+        c.settings.extraDarkAllowed = false
+        XCTAssertEqual(c.step, 5)
+        XCTAssertEqual(c.output.zone, .native)
+        XCTAssertTrue(driver.running, "the change glides")
+        driver.advance(to: Glide.duration)
+        XCTAssertNil(dimmer.factor)
+        XCTAssertEqual(backlight.value, mapping.minBacklight, accuracy: 1e-9)
+    }
+
+    func testTurningExtraDarkOffAboveTheFloorDoesNotMove() {
+        let c = make()
+        c.setLevel(Curve.level(forStep: 12, config))
+        c.settings.extraDarkAllowed = false
+        XCTAssertEqual(c.step, 12)
+    }
+
+    func testTurningExtraDarkBackOnDoesNotMove() {
+        let c = make()
+        c.setLevel(0)
+        c.settings.extraDarkAllowed = false
+        c.settings.extraDarkAllowed = true
+        XCTAssertEqual(c.step, 5)
+        XCTAssertEqual(c.output.zone, .native)
+        XCTAssertNil(dimmer.factor)
+        c.stepDown()
+        XCTAssertEqual(c.step, 4)
+        XCTAssertEqual(c.output.zone, .dim)
+    }
+
+    func testBothOffIsTheStockRange() {
+        var s = noExtraDark()
+        s.boostAllowed = false
+        let c = make(s)
+        c.setLevel(0)
+        XCTAssertEqual(c.step, 5)
+        XCTAssertEqual(c.output.zone, .native)
+        c.setLevel(1)
+        XCTAssertEqual(c.output.zone, .native)
+        XCTAssertEqual(c.output.backlight, 1, accuracy: 1e-9)
+        XCTAssertNil(booster.factor)
+        XCTAssertNil(dimmer.factor)
+        // Every step between the two ends is a visible change.
+        c.setLevel(Curve.level(forStep: c.lowestStep, config))
+        var seen = [c.output.backlight]
+        while true {
+            let before = c.step
+            c.stepUp()
+            if c.step == before { break }
+            seen.append(c.output.backlight)
+        }
+        XCTAssertEqual(c.step, 23)
+        XCTAssertEqual(seen.count, 23 - 5 + 1)
+        XCTAssertEqual(Set(seen).count, seen.count)
+        for _ in 0..<30 { c.stepDown() }
+        XCTAssertEqual(c.step, 5)
+    }
+
+    func testInitHonoursTheFloor() {
+        backlight = FakeBacklight(mapping.minBacklight)
+        let c = make(noExtraDark())
+        XCTAssertGreaterThanOrEqual(c.step, 5)
+    }
 }
