@@ -16,7 +16,7 @@ now just keep going. Below the stock minimum the screen dims further, and above 
 kicks in. Same keys, same little popup, and a small menu with a couple of switches. No settings window to dig
 through.
 
-It's free. No trial, no paid version, no account.
+It's free. There's no trial or paid version, and you don't need an account.
 
 Spotties is what Aussies call the spotlights bolted to a 4WD's bull bar. You flick them on when the regular
 headlights aren't enough.
