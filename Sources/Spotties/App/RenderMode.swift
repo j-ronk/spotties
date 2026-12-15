@@ -44,7 +44,7 @@ import SwiftUI
         await save(panel(Fixture(step: 28, boost: true).menu()), "menu-boost", in: dir)
         await save(panel(Fixture(step: 28, boost: false).menu()), "menu-limited", in: dir)
         var warned = base.menu()
-        warned.warnings = Warnings.current(autoBrightnessOn: true, runningBundleIDs: [Warnings.betterDisplayBundleID],
+        warned.warnings = Warnings.current(autoBrightnessOn: true, runningBundleIDs: ["fyi.lunar.Lunar"],
                                            tap: .denied, backlightAvailable: true)
         await save(panel(warned), "menu-warnings", in: dir)
         var unavailable = Fixture(step: 0, boost: true).menu()

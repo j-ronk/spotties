@@ -45,7 +45,7 @@ First run:
    something else moves the backlight, it just follows.
 2. Allow Spotties in System Settings > Privacy & Security > Accessibility. That's how it hears the brightness
    keys. Until then the menu shows "Allow in Accessibility" and only the slider works.
-3. If you run BetterDisplay, quit it first.
+3. If you run another brightness app, quit it first.
 
 ## How it works
 

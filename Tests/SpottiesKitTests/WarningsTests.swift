@@ -5,7 +5,7 @@ final class WarningsTests: XCTestCase {
     func testWarningsOrderAndCopy() {
         let all = Warnings.current(autoBrightnessOn: true, runningBundleIDs: ["com.apple.finder", "pro.betterdisplay.BetterDisplay"],
                                    tap: .denied, backlightAvailable: false)
-        XCTAssertEqual(all, ["Turn off auto-brightness", "Quit BetterDisplay", "Allow in Accessibility",
+        XCTAssertEqual(all, ["Turn off auto-brightness", "Quit other brightness apps", "Allow in Accessibility",
                              "Brightness control unavailable"])
     }
 
@@ -21,5 +21,12 @@ final class WarningsTests: XCTestCase {
     func testFailedTapAlsoAsksForAccessibility() {
         XCTAssertEqual(Warnings.current(autoBrightnessOn: false, runningBundleIDs: [], tap: .failed, backlightAvailable: true),
                        ["Allow in Accessibility"])
+    }
+
+    func testEachKnownBrightnessAppWarnsOnce() {
+        for id in Warnings.otherBrightnessAppIDs {
+            XCTAssertEqual(Warnings.current(autoBrightnessOn: false, runningBundleIDs: [id, "fyi.lunar.Lunar"],
+                                            tap: .running, backlightAvailable: true), ["Quit other brightness apps"])
+        }
     }
 }
