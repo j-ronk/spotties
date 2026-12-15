@@ -37,12 +37,27 @@ import SwiftUI
                            "hud-step\(step)-\(limited ? "limited" : "full")", in: dir)
             }
         }
+        // Both switches off: the stock range, with each held-back end faded.
+        for step in [5, 14] {
+            let f = Fixture(step: step, boost: false, extraDark: false)
+            let model = HUDModel()
+            model.step = f.step
+            model.reachable = f.reachable
+            model.lowest = f.lowest
+            model.zones = f.zones
+            model.zone = f.zone
+            model.seams = f.seams
+            await save(HUDBackdrop { HUDView(model: model, standIn: true) }, "hud-step\(step)-stock", in: dir)
+        }
 
         let base = Fixture(step: 20, boost: true)
         await save(panel(base.menu()), "menu-normal", in: dir)
         await save(panel(Fixture(step: 3, boost: true).menu()), "menu-dim", in: dir)
         await save(panel(Fixture(step: 28, boost: true).menu()), "menu-boost", in: dir)
         await save(panel(Fixture(step: 28, boost: false).menu()), "menu-limited", in: dir)
+        await save(panel(Fixture(step: 5, boost: true, extraDark: false).menu()), "menu-no-extra-dark", in: dir)
+        await save(panel(Fixture(step: 14, boost: false, extraDark: false).menu()), "menu-stock", in: dir)
+        await save(panel(Fixture(step: 28, boost: true, extraDark: false).menu()), "menu-no-extra-dark-boost", in: dir)
         var warned = base.menu()
         warned.warnings = Warnings.current(autoBrightnessOn: true, runningBundleIDs: ["fyi.lunar.Lunar"],
                                            tap: .denied, backlightAvailable: true)
@@ -64,22 +79,27 @@ import SwiftUI
         MenuPanel(state: state, actions: MenuActions()).padding(.vertical, 6)
     }
 
-    /// A step on the real curve, with boost on (ceiling 1000 nits) or off (500).
+    /// A step on the real curve, with boost on (ceiling 1000 nits) or off (500), and extra dark on (floor step 0)
+    /// or off (stock's lowest step).
     private struct Fixture {
         let step: Int
         let reachable: Int
+        let lowest: Int
         let zones: [Zone]
         let zone: Zone
         let seams: [Double]
         let boost: Bool
+        let extraDark: Bool
 
-        init(step: Int, boost: Bool) {
+        init(step: Int, boost: Bool, extraDark: Bool = true) {
             let config = CurveConfig()
             let mapping = PowerCurveMapping()
             let ceiling = boost ? config.maxBoostNits : config.sdrMaxNits
             let nits = (0..<config.steps).map { Curve.nits(forLevel: Curve.level(forStep: $0, config), config) }
             self.step = step
             self.boost = boost
+            self.extraDark = extraDark
+            lowest = extraDark ? 0 : config.stockMinStep
             reachable = nits.filter { $0 <= ceiling * (1 + 1e-9) }.count
             zones = BrightnessBar.zones(nits: nits, reachable: reachable, ceilingNits: ceiling, mapping: mapping)
             seams = BrightnessBar.seams(BrightnessBar.zones(nits: nits, reachable: config.steps,
@@ -88,7 +108,8 @@ import SwiftUI
         }
 
         func menu() -> MenuState {
-            MenuState(step: step, reachable: reachable, zones: zones, zone: zone, boostAllowed: boost,
+            MenuState(step: step, reachable: reachable, lowest: lowest, zones: zones, zone: zone,
+                      extraDarkAllowed: extraDark, boostAllowed: boost,
                       boostOnBattery: false, openAtLogin: true, updates: true)
         }
     }

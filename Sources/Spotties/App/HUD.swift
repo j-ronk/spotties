@@ -6,6 +6,7 @@ import SwiftUI
 final class HUDModel: ObservableObject {
     @Published var step = 0
     @Published var reachable = 29
+    @Published var lowest = 0
     @Published var zones: [Zone] = []
     @Published var zone: Zone = .native
     /// The stock range's two ends on the track, where the faint ticks go.
@@ -18,6 +19,7 @@ final class HUDModel: ObservableObject {
         if self.seams != seams { self.seams = seams }
         if step != c.step { step = c.step }
         if reachable != c.reachableSteps { reachable = c.reachableSteps }
+        if lowest != c.lowestStep { lowest = c.lowestStep }
         if zone != c.output.zone { zone = c.output.zone }
     }
 }
@@ -175,7 +177,7 @@ struct HUDView: View {
 }
 
 /// The stock thin track with a white fill and pill knob, run across every Spotties step. Faint ticks mark where
-/// macOS's own range starts and ends; the fill warms while boosted; steps the ceiling holds back fade out.
+/// macOS's own range starts and ends; the fill warms while boosted; steps the ceiling or floor holds back fade out.
 private struct HUDTrack: View {
     @ObservedObject var model: HUDModel
     @SwiftUI.Environment(\.colorScheme) private var scheme
@@ -194,14 +196,17 @@ private struct HUDTrack: View {
             let at = { (f: Double) in BrightnessBar.knobCenter(fraction: f, length: w, knob: knob.width) }
             let x = at(BrightnessBar.fraction(forStep: min(model.step, top), steps: steps))
             let reach = top < steps - 1 ? at(BrightnessBar.fraction(forStep: top, steps: steps)) : w
+            // The fill starts at the floor, so the steps below it show the same faded track as those past the top.
+            let start = model.lowest > 0 ? at(BrightnessBar.fraction(forStep: model.lowest, steps: steps)) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(.primary.opacity(0.1)).frame(height: thickness)
-                Capsule().fill(.primary.opacity(0.25)).frame(width: reach, height: thickness)
+                Capsule().fill(.primary.opacity(0.25)).frame(width: reach - start, height: thickness).offset(x: start)
                 ForEach(model.seams, id: \.self) { f in
                     Capsule().fill(.primary.opacity(0.22)).frame(width: 1, height: 6).offset(x: at(f) - 0.5)
                 }
                 Capsule().fill(model.zone == .boost ? AnyShapeStyle(warm) : AnyShapeStyle(.foreground))
-                    .frame(width: x, height: thickness)
+                    .frame(width: max(x - start, 0), height: thickness)
+                    .offset(x: start)
                 Capsule()
                     .fill(.white)
                     .shadow(color: .black.opacity(0.25), radius: 1.5, y: 0.5)

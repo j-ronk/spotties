@@ -8,6 +8,7 @@ import ServiceManagement
 final class AppModel: ObservableObject {
     @Published private(set) var step = 0
     @Published private(set) var reachable = 29
+    @Published private(set) var lowest = 0
     @Published private(set) var zone: Zone = .native
     @Published private(set) var zones: [Zone] = []
     @Published private(set) var warnings: [String] = []
@@ -101,6 +102,7 @@ final class AppModel: ObservableObject {
         controller.setLevel(Double(value) / Double(steps - 1))
     }
 
+    func setExtraDarkAllowed(_ on: Bool) { updateSettings { $0.extraDarkAllowed = on } }
     func setBoostAllowed(_ on: Bool) { updateSettings { $0.boostAllowed = on } }
     func setBoostOnBattery(_ on: Bool) { updateSettings { $0.boostOnBattery = on } }
 
@@ -139,6 +141,7 @@ final class AppModel: ObservableObject {
     private func publish(_ c: BrightnessController) {
         if step != c.step { step = c.step }
         if reachable != c.reachableSteps { reachable = c.reachableSteps }
+        if lowest != c.lowestStep { lowest = c.lowestStep }
         if zone != c.output.zone { zone = c.output.zone }
         let z = c.barZones
         if zones != z { zones = z }

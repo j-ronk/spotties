@@ -52,6 +52,15 @@ final class BrightnessBarTests: XCTestCase {
         XCTAssertEqual(BrightnessBar.step(atFraction: 1, steps: 32, reachable: 29), 29)
     }
 
+    func testSliderStepStopsAtTheFloor() {
+        XCTAssertEqual(BrightnessBar.step(atFraction: 0, steps: 29, reachable: 29, lowest: 5), 5)
+        XCTAssertEqual(BrightnessBar.step(atFraction: 4 / 28, steps: 29, reachable: 29, lowest: 5), 5)
+        XCTAssertEqual(BrightnessBar.step(atFraction: 6 / 28, steps: 29, reachable: 29, lowest: 5), 6)
+        // Both ends limited: the stock range only.
+        XCTAssertEqual(BrightnessBar.step(atFraction: 1, steps: 29, reachable: 23, lowest: 5), 23)
+        XCTAssertEqual(BrightnessBar.step(atFraction: -1, steps: 29, reachable: 23, lowest: 5), 5)
+    }
+
     func testFractionRoundTrips() {
         for s in 0..<32 {
             XCTAssertEqual(BrightnessBar.step(atFraction: BrightnessBar.fraction(forStep: s, steps: 32),

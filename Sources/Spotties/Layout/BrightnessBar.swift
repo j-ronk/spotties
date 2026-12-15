@@ -25,9 +25,9 @@ enum BrightnessBar {
         }
     }
 
-    static func step(atFraction x: Double, steps: Int, reachable: Int) -> Int {
+    static func step(atFraction x: Double, steps: Int, reachable: Int, lowest: Int = 0) -> Int {
         let s = Int((min(max(x, 0), 1) * Double(steps - 1)).rounded())
-        return min(s, topStep(reachable: reachable, steps: steps))
+        return max(min(s, topStep(reachable: reachable, steps: steps)), lowest)
     }
 
     /// Where the zone changes, as track fractions halfway between the steps either side. Fed unclamped zones,

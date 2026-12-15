@@ -7,8 +7,10 @@ struct MenuState {
     var available = true
     var step = 0
     var reachable = 29
+    var lowest = 0
     var zones: [Zone] = []
     var zone: Zone = .native
+    var extraDarkAllowed = true
     var boostAllowed = true
     var boostOnBattery = false
     var openAtLogin = false
@@ -19,6 +21,7 @@ struct MenuState {
 
 struct MenuActions {
     var setStep: (Int) -> Void = { _ in }
+    var setExtraDarkAllowed: (Bool) -> Void = { _ in }
     var setBoostAllowed: (Bool) -> Void = { _ in }
     var setBoostOnBattery: (Bool) -> Void = { _ in }
     var setOpenAtLogin: (Bool) -> Void = { _ in }
@@ -33,11 +36,12 @@ struct MenuView: View {
 
     var body: some View {
         MenuPanel(state: MenuState(
-            available: model.available, step: model.step, reachable: model.reachable, zones: model.zones,
-            zone: model.zone, boostAllowed: model.settings.boostAllowed, boostOnBattery: model.settings.boostOnBattery,
+            available: model.available, step: model.step, reachable: model.reachable, lowest: model.lowest,
+            zones: model.zones, zone: model.zone, extraDarkAllowed: model.settings.extraDarkAllowed, boostAllowed: model.settings.boostAllowed, boostOnBattery: model.settings.boostOnBattery,
             openAtLogin: model.openAtLogin, warnings: model.warnings, updates: updater != nil
         ), actions: MenuActions(
             setStep: { model.setStep(Double($0)) },
+            setExtraDarkAllowed: model.setExtraDarkAllowed,
             setBoostAllowed: model.setBoostAllowed,
             setBoostOnBattery: model.setBoostOnBattery,
             setOpenAtLogin: model.setOpenAtLogin,
@@ -64,7 +68,7 @@ struct MenuPanel: View {
                     Spacer()
                     Text(zoneLabel).font(.system(size: 12)).foregroundStyle(.secondary)
                 }
-                BrightnessSlider(step: state.step, reachable: state.reachable, zones: state.zones,
+                BrightnessSlider(step: state.step, reachable: state.reachable, lowest: state.lowest, zones: state.zones,
                                  enabled: state.available, onChange: actions.setStep)
             }
             .padding(.horizontal, 8)
@@ -72,6 +76,7 @@ struct MenuPanel: View {
             .padding(.bottom, 6)
 
             MenuDivider()
+            SwitchRow("Extra dark", isOn: state.extraDarkAllowed, action: actions.setExtraDarkAllowed)
             SwitchRow("Boost", isOn: state.boostAllowed, action: actions.setBoostAllowed)
             SwitchRow("Boost on battery", isOn: state.boostOnBattery, action: actions.setBoostOnBattery)
                 .disabled(!state.boostAllowed)
