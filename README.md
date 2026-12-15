@@ -2,18 +2,21 @@
 
 <h1 align="center">Spotties</h1>
 
-<p align="center">The simplest brightness app for your Mac. It feels like it came with it.</p>
+<p align="center">A free brightness app for your Mac that works exactly how you'd expect.</p>
 
-<p align="center"><a href="../../releases/latest"><b>Download</b></a> · Apple Silicon MacBook Pro with an XDR display · macOS 26 or later</p>
+<p align="center"><a href="../../releases/latest"><b>Download, it's free</b></a> · Apple Silicon MacBook Pro with an XDR display · macOS 26 or later</p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/popup-dark.png"><img src="docs/images/popup-light.png" width="368" alt="Brightness popup"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.png"><img src="docs/images/menu-light.png" width="280" alt="Menu bar panel"></picture>
 </p>
 
-I wanted my MacBook Pro's brightness keys to go darker at night and brighter in the sun, without a big settings
-window or another app to fiddle with. So F1 and F2 now just keep going. Below the stock minimum the screen dims
-further, and above it the XDR panel's extra headroom kicks in. Same keys, same little popup.
+I wanted my MacBook Pro's brightness keys to go darker at night and brighter in the sun. That's it. So F1 and F2
+now just keep going. Below the stock minimum the screen dims further, and above it the XDR panel's extra headroom
+kicks in. Same keys, same little popup, and a small menu with a couple of switches. No settings window to dig
+through.
+
+It's free. No trial, no paid version, no account.
 
 Spotties is what Aussies call the spotlights bolted to a 4WD's bull bar. You flick them on when the regular
 headlights aren't enough.
