@@ -1,0 +1,23 @@
+// Product, signing and bundle IDs for every target. Don't edit the signing part here: copy this file to
+// Config/Signing.local.xcconfig (gitignored), put your own values there, and they override these placeholders.
+
+// The app's name and its GitHub repository. Everything else derives from these: the .app and DMG names, the
+// update feed URL and where scripts/release.sh publishes.
+SPOTTIES_APP_NAME = Spotties
+SPOTTIES_GITHUB_REPO = j-ronk/spotties
+
+// Your 10-character Apple Developer Team ID. Builds without one won't sign.
+DEVELOPMENT_TEAM =
+
+// Reverse-DNS prefix you own. The app is <prefix>.Spotties.
+SPOTTIES_BUNDLE_PREFIX = com.example
+
+SPOTTIES_APP_BUNDLE_ID = $(SPOTTIES_BUNDLE_PREFIX).Spotties
+
+// Sparkle's EdDSA public key, from `generate_keys --account <SPOTTIES_UPDATE_KEY_ACCOUNT> -p`. Empty turns updates
+// off; scripts/release.sh creates the key on its first run and refuses to ship a build whose key doesn't match the
+// private key in the login Keychain. An xcconfig reads // as a comment, so any // in the key is written /$()/.
+SPOTTIES_UPDATE_KEY_ACCOUNT = spotties
+SPOTTIES_UPDATE_PUBLIC_KEY = V6H52V46rgurzW0KT4Z/zFodlKu4vd0ZwodQLz28R1Q=
+
+#include? "Signing.local.xcconfig"

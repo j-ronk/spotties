@@ -1,0 +1,11 @@
+.superpowers/
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.DS_Store
+build/
+Spotties.xcodeproj/
+Config/Signing.local.xcconfig
+NOTES.md
+docs/superpowers/
