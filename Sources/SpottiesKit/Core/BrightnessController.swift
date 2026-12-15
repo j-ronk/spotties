@@ -206,7 +206,7 @@ public final class BrightnessController {
         lastWritten = current
         shownNits = mapping.nits(forBacklight: current)
         currentTarget = shownNits
-        step = Curve.nearestStep(forLevel: Curve.level(forNits: shownNits, config), config)
+        step = max(Curve.nearestStep(forLevel: Curve.level(forNits: shownNits, config), config), lowestStep)
         output = Output(backlight: current, dimFactor: 1, boostFactor: 1, zone: .native)
         onChange?(self)
     }

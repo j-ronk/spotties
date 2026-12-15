@@ -1,9 +1,9 @@
 import SpottiesKit
 import SwiftUI
 
-/// Control Centre's display slider: a thick capsule whose white fill carries the sun glyph at its left end.
-/// Past the usable top the track fades back, and below the usable bottom too, where the fill then starts; the boost
-/// part of the fill picks up the indicator's warm tint.
+/// Control Centre's display slider: a thick capsule whose white fill carries the sun glyph at its left end (with extra dark on).
+/// Past the usable top the track fades back, and below the usable bottom too: there the fill starts at the floor and
+/// the glyph stays at the track's left end. The boost part of the fill picks up the indicator's warm tint.
 struct BrightnessSlider: View {
     let step: Int
     let reachable: Int
@@ -47,6 +47,7 @@ struct BrightnessSlider: View {
                     .frame(width: height, height: height)
             }
             .animation(.easeOut(duration: 0.12), value: fill)
+            .animation(.easeOut(duration: 0.12), value: start)
             .contentShape(Capsule())
             .gesture(DragGesture(minimumDistance: 0).onChanged { g in
                 guard enabled else { return }
