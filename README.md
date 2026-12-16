@@ -2,7 +2,7 @@
 
 <h1 align="center">Spotties</h1>
 
-<p align="center">A free brightness app for your Mac that works exactly how you'd expect.</p>
+<p align="center">A free Mac app that lets your brightness keys go darker than the minimum and brighter than the maximum.</p>
 
 <p align="center"><a href="../../releases/latest"><b>Download, it's free</b></a> · Apple Silicon MacBook Pro with an XDR display · macOS 26 or later</p>
 
