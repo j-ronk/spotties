@@ -18,8 +18,8 @@ through.
 
 It's free. There's no trial or paid version, and you don't need an account.
 
-Spotties is what Aussies call the spotlights bolted to a 4WD's bull bar. You flick them on when the regular
-headlights aren't enough.
+Spotties are the spotlights Aussies bolt to a 4WD's bull bar. You flick them on when the regular headlights
+aren't enough.
 
 ## The scale
 
